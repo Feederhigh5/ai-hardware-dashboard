@@ -252,6 +252,46 @@ window.HARDWARE_CATALOGUE = [
     notes: ['RAM verlötet', 'Shared Memory mit Proxmox']
   },
   {
+    id: 'bosgame-m5-max',
+    name: 'Bosgame M5 Max · AI Max+ PRO 495',
+    short: 'Bosgame M5 Max',
+    category: 'Unified Memory · AMD APU',
+    vram: 160,
+    tflops: 65,
+    bandwidth: 273,
+    powerKI: 85,
+    powerIdle: 22,
+    powerMax: 120,
+    price: 5725,
+    resaleFactor: 0.45,
+    composition: 'Ryzen AI Max+ PRO 495 (16C/32T) · Radeon 8065S · 192 GB LPDDR5X (256 bit)',
+    color: '#ffd1a1',
+    bestFor: 'Meiste Unified Memory im Mini-PC, Modelle bis ~150 GB',
+    sources: [
+      'https://www.bosgamepc.com/products/bosgame-m5-max-ai-mini-pc-amd-ryzen-ai-max-pro-495-192gb-lpddr5x-2tb-pcie4.0-ssd',
+      'https://www.newegg.com/p/N82E16883976005',
+      'https://www.guru3d.com/story/bosgame-m5-max-packs-ryzen-ai-pro-495-and-192gb-ram/',
+      'https://sffgeek.com/2026/11/04/bosgame-m5-max-preorder-price/',
+      'https://www.bosgame.com/products/bosgame-m5-max-mini-pc-ryzen-ai-max-pro-495-192gb-2tb-linux-friendly-ai-workstation-for-llm-ci-and-virtualization'
+    ],
+    verified: '2026-12-07',
+    notes: [
+      'Primärquelle: Herstellerseite bosgamepc.com (Spezifikationsliste, abgelesen am 2026-12-07)',
+      'Laut Hersteller: 16C/32T, 64 MB L3, Boost bis 5,2 GHz, konfigurierbare TDP 45–120 W, Radeon 8065S mit 3000 MHz Grafiktakt, CPU+NPU+GPU bis 131 TOPS; 192 GB verlötet',
+      'Speichertyp auf der Herstellerseite uneinheitlich: Beschreibung nennt „LPDDR5X“, Grafik „LPDDR5 Onboard 192GB“; ein Takt wird nicht genannt',
+      'Leistungsmodi per Hardware-Schalter 120 / 85 / 55 W (Herstellerseite); die 125 W aus Presseberichten sind falsch. powerMax = 120-W-Modus wie beim EVO-X2; powerKI/powerIdle analog zum EVO-X2 geschätzt. 240-W-Netzteil im Lieferumfang',
+      'Hersteller nennt „capable of running 320B LLMs“: gilt nur für ≤ Q3 (GLM 5.3 Flash in Q4 braucht ~217 GB)',
+      'Sekundärquellen, nicht auf der Herstellerseite: LPDDR5X-8533 / 256 bit → Bandbreite 256 × 8533 / 8 ≈ 273 GB/s',
+      'Sekundärquellen: für die GPU nutzbar ~144 GB (Standard) bis ~160 GB (konfiguriert), hier 160 GB angesetzt',
+      'TFLOPS hergeleitet, keine Quelle nennt einen Wert: EVO-X2 (63 TF, Radeon 8060S mit 2900 MHz laut Bosgame) × 3000 / 2900 MHz ≈ 65 TF. Setzt die gleiche CU-Zahl voraus; 40 CU nennt nur eine Sekundärquelle, der Hersteller bestätigt sie nicht',
+      'NPU bis 55 TOPS laut Sekundärquellen',
+      'Preis laut Herstellerseite 5.724,95 € (Stand 07.12.2026)',
+      '2 TB PCIe-4.0-NVMe + zusätzlicher M.2-Slot · 2× RTL8127 10GbE (RJ45) · OCuLink PCIe 4.0 x4 · Wi-Fi 7 + BT 5.4 (M.2 E-Key 2230) · HDMI 2.1 · DP 2.1 · 2× USB4 (8K@60Hz) · SD-4.0-Kartenleser',
+      'OS: Windows 11 und Ubuntu · 1 Jahr Herstellergarantie',
+      'Lieferung laut Hersteller: Bestellungen aus China innerhalb von 2 Wochen, alle anderen in der ersten Dezemberwoche 2026'
+    ]
+  },
+  {
     id: 'egpu-pro-bundle',
     name: 'Modular Bundle · MS-02 Ultra + Radeon R9700',
     short: 'MS-02 + R9700 (eGPU)',
