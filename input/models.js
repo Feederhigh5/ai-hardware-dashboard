@@ -60,15 +60,38 @@ window.MODELS_CATALOGUE = [
     notes: []
   },
   {
+    id: 'glm-53-flash',
+    name: 'GLM 5.3 Flash',
+    total: 320, active: 18, dense: false,
+    quantization: 'Q4', weightBytes: 0.5,
+    vram: 217, computeNeed: 2048, bandwidthNeed: 270,
+    context: 1048576, useCase: 'Agentic Coding (Large)',
+    sources: ['https://huggingface.co/zai-org/GLM-5.3-Flash', 'https://lmstudio.ai/models'],
+    verified: '2026-12-07',
+    notes: [
+      'Release 2026-08-25 · Lizenz MIT',
+      'Terminal-Bench 2.1: 84,3 (Herstellerangabe)',
+      'vram = Q4-GGUF-Größe (181–200 GB je nach Quant) × 1,2, unteres Ende angesetzt; Formel total × 0,5 × 1,2 ergäbe 192 GB',
+      'Auf 192-GB-Geräten nur ≤ Q3 lauffähig',
+      'Im LM-Studio-Katalog nur als „Cloud“ gelistet',
+      'Kontext 1.048.576 laut max_position_embeddings in config.json'
+    ]
+  },
+  {
     id: 'ds-v4-flash',
     name: 'DeepSeek V4 Flash',
     total: 284, active: 13, dense: false,
     quantization: 'Q4', weightBytes: 0.5,
-    vram: 175, computeNeed: 1817, bandwidthNeed: 195,
+    vram: 186, computeNeed: 1817, bandwidthNeed: 195,
     context: 1000000, useCase: 'Fast Agentic Reasoning',
-    sources: [],
-    verified: null,
-    notes: []
+    sources: ['https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731', 'https://lmstudio.ai/models'],
+    verified: '2026-12-07',
+    notes: [
+      'Aktueller Checkpoint DeepSeek-V4-Flash-0731 (2026-07-31) · Lizenz MIT',
+      'Terminal-Bench 2.1: 82,7 (Herstellerangabe)',
+      'vram von 175 auf 186 GB angehoben: UD-Q4_K_XL-GGUF 155 GB × 1,2',
+      'total/active (284B / 13B) und Kontext 1M unverändert bestätigt'
+    ]
   },
   {
     id: 'qwen-36-235',
@@ -82,6 +105,72 @@ window.MODELS_CATALOGUE = [
     notes: []
   },
   {
+    id: 'qwen-38-flash-next',
+    name: 'Qwen 3.8 Flash Next (125B)',
+    total: 125, active: 6, dense: false,
+    quantization: 'Q4', weightBytes: 0.5,
+    vram: 144, computeNeed: 800, bandwidthNeed: 90,
+    context: 262144, useCase: 'Agentic Coding / Tool-Use',
+    sources: ['https://huggingface.co/Qwen/Qwen3.8-Flash-Next', 'https://lmstudio.ai/models'],
+    verified: '2026-12-07',
+    notes: [
+      'Release 2026-08-24 · Qwen Community License 1.0 (nicht Apache-2.0)',
+      'SWE-bench Pro 62,5 · Toolathlon 73,5 (Herstellerangaben)',
+      'total ohne 51B n-gram-Embedding und 4B MTP-Kopf; beide liegen aber im Speicher',
+      'vram = Q4_K_M-GGUF 119,6 GB × 1,2; Formel total × 0,5 × 1,2 ergäbe nur 75 GB',
+      'Kontext 262K nativ, bis 1M per YaRN',
+      'Nicht im LM-Studio-Katalog, GGUF auf Hugging Face vorhanden'
+    ]
+  },
+  {
+    id: 'nemotron-35-super',
+    name: 'Nemotron 3.5 Super VL (120B)',
+    total: 120, active: 12, dense: false,
+    quantization: 'Q4', weightBytes: 0.5,
+    vram: 104, computeNeed: 768, bandwidthNeed: 180,
+    context: 1000000, useCase: 'Multimodaler Agent (Hybrid Mamba)',
+    sources: ['https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16', 'https://lmstudio.ai/models'],
+    verified: '2026-12-07',
+    notes: [
+      'Release 2026-10-15 · Lizenz OpenMDW-1.1',
+      'Hybrid Mamba-2 + MoE, Vision-Language',
+      'SWE-bench Verified 71,1 · Terminal-Bench 2.1 60,7 (Herstellerangaben)',
+      'vram = UD-Q4_K_XL-GGUF 86,9 GB × 1,2; die Mamba-Schichten brauchen keinen KV-Cache, der Zuschlag ist daher eher großzügig'
+    ]
+  },
+  {
+    id: 'laguna-s-21',
+    name: 'Laguna S 2.1 (118B)',
+    total: 118, active: 8, dense: false,
+    quantization: 'Q4', weightBytes: 0.5,
+    vram: 86, computeNeed: 755, bandwidthNeed: 120,
+    context: 1000000, useCase: 'Agentic Coding (Mid-Size)',
+    sources: ['https://huggingface.co/poolside/Laguna-S-2.1', 'https://lmstudio.ai/models'],
+    verified: '2026-12-07',
+    notes: [
+      'Release 2026-07-13 · Lizenz OpenMDW-1.1',
+      'Terminal-Bench 2.1 70,2 · SWE-bench Pro 59,4 (Herstellerangaben)',
+      'vram = Q4_K_M-GGUF 71,8 GB × 1,2; Q8_0 = 125 GB'
+    ]
+  },
+  {
+    id: 'qwen-4-35',
+    name: 'Qwen 4 (35B)',
+    total: 35, active: 3, dense: false,
+    quantization: 'Q4', weightBytes: 0.5,
+    vram: 45, computeNeed: 224, bandwidthNeed: 45,
+    context: 1048576, useCase: 'Effizienter Desktop-Agent',
+    sources: ['https://huggingface.co/Qwen/Qwen4-35B-A3B', 'https://lmstudio.ai/models'],
+    verified: '2026-12-07',
+    notes: [
+      'Release 2026-12-03 · Lizenz Apache-2.0 · löst Qwen 3.6 (35B) ab',
+      'total ohne 20B n-gram-Embedding und 2B MTP-Kopf; beide liegen aber im Speicher',
+      'vram = Q4_K_M-GGUF 37,3 GB × 1,2; Formel total × 0,5 × 1,2 ergäbe nur 21 GB. Q6_K = 53,3 GB',
+      'Kontext 1.048.576 laut max_position_embeddings in config.json',
+      'MTP (Multi-Token-Prediction) kann die reale Generierungsrate über den Bandbreiten-Schätzwert heben'
+    ]
+  },
+  {
     id: 'qwen-36-35',
     name: 'Qwen 3.6 (35B)',
     total: 35, active: 3.6, dense: false,
@@ -90,7 +179,7 @@ window.MODELS_CATALOGUE = [
     context: 262144, useCase: 'Effizienter Desktop-Agent',
     sources: [],
     verified: null,
-    notes: []
+    notes: ['Überholt durch Qwen 4 (35B) (Qwen4-35B-A3B, 2026-12-03)']
   },
   {
     id: 'glm-47-flash',
@@ -101,7 +190,7 @@ window.MODELS_CATALOGUE = [
     context: 200000, useCase: 'Local Coding Assistant',
     sources: [],
     verified: null,
-    notes: []
+    notes: ['In der ~30B-Klasse überholt durch Qwen 4 (35B) und Inkling 2 Mini; der GLM-Flash-Nachfolger GLM 5.3 Flash (320B / 18B) spielt in einer anderen Größenklasse']
   },
   {
     id: 'gemma-4',
@@ -115,6 +204,23 @@ window.MODELS_CATALOGUE = [
     notes: []
   },
   {
+    id: 'qwen-38-27',
+    name: 'Qwen 3.8 (27B)',
+    total: 27, active: 27, dense: true,
+    quantization: 'Q4', weightBytes: 0.5,
+    vram: 21, computeNeed: 173, bandwidthNeed: 405,
+    context: 262144, useCase: 'SOTA Coding (Dense)',
+    sources: ['https://huggingface.co/Qwen/Qwen3.8-27B', 'https://lmstudio.ai/models'],
+    verified: '2026-12-07',
+    notes: [
+      'Release 2026-08-05 · Lizenz Apache-2.0 · löst Qwen 3.6 (27B) ab',
+      'Meistgeladenes Modell auf Hugging Face (4,3 Mio. Downloads/Monat)',
+      'Terminal-Bench 2.1 73,0 · SWE-bench Pro 61,7 (Herstellerangaben)',
+      'vram geschätzt: Q4_K_M-Größe aus Q6_K (23,9 GB) × 4,85/6,56 ≈ 17,7 GB, × 1,2 ≈ 21 GB',
+      'Kontext 262K nativ, bis 1M per YaRN'
+    ]
+  },
+  {
     id: 'qwen-36-27',
     name: 'Qwen 3.6 (27B)',
     total: 27, active: 27, dense: true,
@@ -123,6 +229,23 @@ window.MODELS_CATALOGUE = [
     context: 262144, useCase: 'SOTA Coding (Dense)',
     sources: [],
     verified: null,
-    notes: []
+    notes: ['Überholt durch Qwen 3.8 (27B) (2026-08-05)']
+  },
+  {
+    id: 'inkling-2-mini',
+    name: 'Inkling 2 Mini',
+    total: 26.4, active: 3.4, dense: false,
+    quantization: 'Q4', weightBytes: 0.5,
+    vram: 22, computeNeed: 169, bandwidthNeed: 51,
+    context: 1000000, useCase: 'Agentic Coding (Kompakt)',
+    sources: ['https://huggingface.co/thinkingmachines/Inkling-2-Mini', 'https://lmstudio.ai/models'],
+    verified: '2026-12-07',
+    notes: [
+      'Release 2026-11-20 · Lizenz Apache-2.0',
+      'SWE-bench Verified 79,2 · Terminal-Bench 2.1 71,6 (Herstellerangaben)',
+      'Looped MoE: Schichten laufen mehrfach. Ob die 3,4B aktiv die Schleifen einrechnen, ist unklar; Bandbreiten- und Compute-Bedarf können daher unterschätzt sein',
+      'Model-Card warnt vor Reasoning-Loops und destruktiven Dateiaktionen; nur in Sandbox einsetzen',
+      'vram geschätzt: Q4_K_M-Größe aus Q6_K (24,7 GB) × 4,85/6,56 ≈ 18,3 GB, × 1,2 ≈ 22 GB'
+    ]
   }
 ];
