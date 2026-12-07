@@ -1,6 +1,6 @@
 # KI-Hosting · Hardware-Dashboard 2026
 
-Interactive dark-mode dashboard for evaluating AI hardware against modern large language models. Visualizes VRAM requirements, inference throughput, and Total Cost of Ownership across 6 hardware systems and 9 AI models.
+Interactive dark-mode dashboard for evaluating AI hardware against modern large language models. Visualizes VRAM requirements, inference throughput, and Total Cost of Ownership for a catalogue of hardware systems and open-weight AI models, kept in [`input/hardware.js`](input/hardware.js) and [`input/models.js`](input/models.js).
 
 <a href="https://run-ai.schindel.dev">
   <img src="preview.png" alt="Dashboard preview" width="600">
@@ -12,26 +12,18 @@ Four live sliders (electricity price, hours/day, load factor, TCO horizon) contr
 
 | Section | Description |
 |---------|-------------|
-| **01 · Kompatibilitäts-Matrix** | 6×9 grid — each cell shows token generation rate and 32k prefill time, color-coded Ideal / Brauchbar / Zu langsam / OOM. Click any cell for a 3-column bottleneck detail panel. |
+| **01 · Kompatibilitäts-Matrix** | Hardware × model grid — each cell shows token generation rate and 32k prefill time, color-coded Ideal / Brauchbar / Zu langsam / OOM. Click any cell for a 3-column bottleneck detail panel. |
 | **02 · Design-Space** | Log-log SVG scatter of VRAM vs. memory bandwidth. Hardware zone rectangles show the achievable solution space; model bubbles are sized by compute need. |
 | **03 · TCO Analysis** | Stacked bar chart (CAPEX + electricity over the chosen horizon) with residual-value markers and a sortable ranking table. |
-| **04 · Hardware-Profile** | Six spec cards with 9-pip model-coverage strips. |
+| **04 · Hardware-Profile** | One spec card per selected system, with a model-coverage strip (one pip per selected model). |
 | **05 · Methodik** | Formula reference for VRAM, prefill compute, throughput, electricity cost, and net TCO. |
 
-## Hardware covered
+## Catalogue
 
-| System | VRAM | Compute | Bandwidth |
-|--------|------|---------|-----------|
-| Server · EPYC 9135 + 4× R9700 | 128 GB | 382 TFLOPS | 2 560 GB/s |
-| Workstation · 2× Radeon R9700 | 64 GB | 191 TFLOPS | 1 280 GB/s |
-| NVIDIA DGX Spark | 128 GB | 100 TFLOPS | 273 GB/s |
-| Apple MacBook Pro · M5 Max | 128 GB | 70 TFLOPS | 614 GB/s |
-| GMKtec EVO-X2 · AI Max+ 395 | 128 GB | 63 TFLOPS | 256 GB/s |
-| Workstation · 1× Radeon W7900 | 48 GB | 61 TFLOPS | 864 GB/s |
-
-## Models covered
-
-DeepSeek V4 Pro · Kimi K2.6 · GLM 5.1 Reasoning · DeepSeek V4 Flash · Qwen 3.6 (235B) · Qwen 3.6 (35B) · GLM 4.7 Flash · Gemma 4 (31B) · Qwen 3.6 (27B)
+Hardware and models are listed in [`input/hardware.js`](input/hardware.js)
+and [`input/models.js`](input/models.js); the page shows what is currently
+there, so this README does not repeat the list. Each entry carries its
+sources, the date it was last checked and caveats in `notes`.
 
 The dashboard ships with a **Model Catalogue** panel: search across the
 catalogue, multi-select which models drive the matrix/scatter/cards on
@@ -41,8 +33,8 @@ the fly, and import additional models live from the OpenRouter
 
 ## Adding or fact-checking entries
 
-Hardware specs live in [`data/hardware.js`](data/hardware.js); model
-specs in [`data/models.js`](data/models.js). Each entry has three review
+Hardware specs live in [`input/hardware.js`](input/hardware.js); model
+specs in [`input/models.js`](input/models.js). Each entry has three review
 fields:
 
 - `sources`: array of URLs/citations backing the numbers
@@ -51,6 +43,31 @@ fields:
 
 To add a new entry, append an object with the same keys as existing
 ones and reload the page — no build step.
+
+### Selection across visits
+
+The catalogue panels remember which models and systems are selected
+(`localStorage` keys `aiHwDash.selectedModelIds.v1` and
+`aiHwDash.selectedHwIds.v1`). Alongside, the page stores which catalogue IDs
+the browser has already seen (`aiHwDash.knownModelIds.v1`,
+`aiHwDash.knownHardwareIds.v1`). On the next load:
+
+- entries added to the catalogue since the last visit are selected
+  automatically;
+- entries the visitor deselected stay deselected;
+- IDs no longer in the catalogue drop out of the stored selection
+  (the visitor's own imported models are kept).
+
+Models with a `supersededBy` field (the id of their successor) stay in the
+catalogue, marked „ersetzt durch …“, but are not part of the default
+selection: a first visit and the „Alle“ button leave them out, and they are
+never selected automatically. Returning visitors keep them if they had them
+selected; tick them to compare old against new.
+
+Browsers that stored a selection before the known-ID keys existed are
+treated as having seen the catalogue of commit `8810bd9`
+(`LEGACY_KNOWN_*_IDS` in `index.html`); everything added after it counts
+as new for them.
 
 ### Importing from OpenRouter
 
@@ -93,11 +110,19 @@ Or just open `index.html` directly in a browser — all resources are either inl
 
 | Metric | Formula |
 |--------|---------|
-| VRAM | `Total Params × 0.5 GB (Q4) + KV-Cache (TurboQuant)` |
+| VRAM | `Total Params × 0.5 GB (Q4) × 1.2` (headroom for KV cache, TurboQuant) |
 | Prefill (32k tokens) | `2 × Total Params × 32 000 / target_seconds` |
 | Throughput | `Active Params × 0.5 B (Q4) × target_TPS` |
 | Monthly electricity | `P_KI × h/day × 30 / 1000 × €/kWh` |
 | Net TCO | `CAPEX + Electricity − Residual value` |
+
+VRAM exception: some models keep weights outside the `total` parameter
+count in memory, such as n-gram embedding tables or a multi-token-prediction
+(MTP) head (e.g. Qwen 4 35B, Qwen 3.8 Flash Next). For those, and generally
+where the real GGUF file size is known, `vram` is the GGUF file size at the
+listed quantization × 1.2. Each such entry states the plain formula value in
+its `notes`. Compute and bandwidth needs always follow the formulas, using
+`total` and `active`.
 
 Status thresholds: **Ideal** ≥ 30 t/s + prefill ≤ 10 s · **Brauchbar** ≥ 15 t/s · **Zu langsam** < 15 t/s · **OOM** insufficient VRAM.
 
