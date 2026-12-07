@@ -2829,12 +2829,41 @@ function Tooltip({ tip }) {
 const STORAGE_KEY_SELECTION    = 'aiHwDash.selectedModelIds.v1';
 const STORAGE_KEY_CUSTOM       = 'aiHwDash.customModels.v1';
 const STORAGE_KEY_HW_SELECTION = 'aiHwDash.selectedHwIds.v1';
+// Catalogue IDs the browser has already seen. An ID in the catalogue but not
+// in this set is new since the last visit and gets selected automatically.
+const STORAGE_KEY_KNOWN_MODELS = 'aiHwDash.knownModelIds.v1';
+const STORAGE_KEY_KNOWN_HW     = 'aiHwDash.knownHardwareIds.v1';
+
+// Catalogue as of commit 8810bd9, the last version without the known-ID keys.
+// A visitor with a stored selection but no known-ID key saw exactly these IDs,
+// so everything else in the catalogue is new to them. Never extend these lists:
+// later additions are detected through the known-ID keys.
+const LEGACY_KNOWN_MODEL_IDS = ['ds-v4-pro','kimi-k26','glm-51-r','ds-v4-flash','qwen-36-235','qwen-36-35','glm-47-flash','gemma-4','qwen-36-27'];
+const LEGACY_KNOWN_HW_IDS = ['studio-m5ultra','server-4r9700','ws-2r9700','ws-am5-9950x-r9700','studio-m5max','dgx-spark','rtx-spark-n1x','rtx-spark-n1','mbp-m5max','mbp-m5pro-64','gmktec-evo-x2','egpu-pro-bundle','minis-n5-pro','ws-w7900','cluster-3user-r9700'];
 
 function loadJSON(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
     return raw ? JSON.parse(raw) : fallback;
   } catch { return fallback; }
+}
+
+/* Merge a stored selection with the current catalogue:
+ *  - no stored selection (first visit): select the whole catalogue
+ *  - drop stored IDs that are no longer in the catalogue (or in extraIds,
+ *    e.g. the user's own imported models)
+ *  - add catalogue IDs that are not in `known`, i.e. new since the last visit;
+ *    IDs the user deselected are in `known` and stay deselected */
+function reconcileSelection(storedKey, knownKey, legacyKnown, catalogueIds, extraIds = []) {
+  const stored = loadJSON(storedKey, null);
+  if (!Array.isArray(stored)) return catalogueIds.slice();
+  const storedKnown = loadJSON(knownKey, null);
+  const known = new Set(Array.isArray(storedKnown) ? storedKnown : legacyKnown);
+  const valid = new Set([...catalogueIds, ...extraIds]);
+  const kept = stored.filter(id => valid.has(id));
+  const keptSet = new Set(kept);
+  const added = catalogueIds.filter(id => !known.has(id) && !keptSet.has(id));
+  return [...kept, ...added];
 }
 
 function App() {
@@ -2844,16 +2873,27 @@ function App() {
 
   // --- Model catalogue state ---
   const [customModels, setCustomModels] = useState(() => loadJSON(STORAGE_KEY_CUSTOM, []));
+  const builtinModelIds = (window.MODELS_CATALOGUE_ORIGINAL || window.MODELS_CATALOGUE).map(m => m.id);
   const [selectedIds, setSelectedIds] = useState(() =>
-    loadJSON(STORAGE_KEY_SELECTION, window.MODELS_CATALOGUE.map(m => m.id))
+    reconcileSelection(STORAGE_KEY_SELECTION, STORAGE_KEY_KNOWN_MODELS, LEGACY_KNOWN_MODEL_IDS,
+      builtinModelIds, (Array.isArray(customModels) ? customModels : []).map(m => m.id))
   );
   const [importOpen, setImportOpen] = useState(false);
   const [hfImportOpen, setHfImportOpen] = useState(false);
 
   // --- Hardware catalogue state ---
   const [selectedHwIds, setSelectedHwIds] = useState(() =>
-    loadJSON(STORAGE_KEY_HW_SELECTION, window.HARDWARE_CATALOGUE.map(h => h.id))
+    reconcileSelection(STORAGE_KEY_HW_SELECTION, STORAGE_KEY_KNOWN_HW, LEGACY_KNOWN_HW_IDS,
+      window.HARDWARE_CATALOGUE.map(h => h.id))
   );
+
+  // Record which catalogue IDs this browser has now seen, so the next catalogue
+  // addition is recognised as new. Built-in IDs only: imported models are
+  // selected when the user imports them.
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY_KNOWN_MODELS, JSON.stringify(builtinModelIds));
+    localStorage.setItem(STORAGE_KEY_KNOWN_HW, JSON.stringify(window.HARDWARE_CATALOGUE.map(h => h.id)));
+  }, []);
 
   // Persist whenever they change
   useEffect(() => { localStorage.setItem(STORAGE_KEY_SELECTION, JSON.stringify(selectedIds)); }, [selectedIds]);
