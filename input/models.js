@@ -21,6 +21,9 @@
  *
  * Derivation hints (see README "Methodology"):
  *   vram          ≈ total * weightBytes * 1.20 (KV/cache headroom)
+ *                   Exception: if the model keeps weights outside `total` in memory
+ *                   (n-gram embeddings, MTP head) or the real GGUF size is known,
+ *                   use GGUF file size * 1.20 and put the formula value in notes.
  *   computeNeed   = 2 * total * 32_000 / 10  (TFLOPS for 32k prefill in 10 s)
  *   bandwidthNeed = active * weightBytes * 30 (GB/s for 30 t/s)
  */
