@@ -13,6 +13,9 @@
  *   bandwidthNeed : memory bandwidth GB/s for 30 t/s generation
  *   context       : maximum context length in tokens
  *   useCase       : short positioning string
+ *   supersededBy  : optional id of the entry that replaces this one. Such entries
+ *                   stay in the catalogue but are left out of the default
+ *                   selection (first visit and the "Alle" button)
  *
  * Per-entry review fields:
  *   sources  : array of URLs/citations backing the numbers ([] until filled in)
@@ -180,6 +183,7 @@ window.MODELS_CATALOGUE = [
     quantization: 'Q4', weightBytes: 0.5,
     vram: 26, computeNeed: 224, bandwidthNeed: 54,
     context: 262144, useCase: 'Effizienter Desktop-Agent',
+    supersededBy: 'qwen-4-35',
     sources: [],
     verified: null,
     notes: ['Überholt durch Qwen 4 (35B) (Qwen4-35B-A3B, 2026-12-03)']
@@ -191,6 +195,7 @@ window.MODELS_CATALOGUE = [
     quantization: 'Q4', weightBytes: 0.5,
     vram: 22, computeNeed: 192, bandwidthNeed: 45,
     context: 200000, useCase: 'Local Coding Assistant',
+    supersededBy: 'qwen-4-35',
     sources: [],
     verified: null,
     notes: ['In der ~30B-Klasse überholt durch Qwen 4 (35B) und Inkling 2 Mini; der GLM-Flash-Nachfolger GLM 5.3 Flash (320B / 18B) spielt in einer anderen Größenklasse']
@@ -230,6 +235,7 @@ window.MODELS_CATALOGUE = [
     quantization: 'Q4', weightBytes: 0.5,
     vram: 20, computeNeed: 172, bandwidthNeed: 405,
     context: 262144, useCase: 'SOTA Coding (Dense)',
+    supersededBy: 'qwen-38-27',
     sources: [],
     verified: null,
     notes: ['Überholt durch Qwen 3.8 (27B) (2026-08-05)']

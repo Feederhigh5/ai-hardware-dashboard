@@ -834,6 +834,12 @@ input[type="range"]::-moz-range-thumb {
   background: var(--usable-bg);
   color: var(--usable);
 }
+.catalogue-badge.superseded {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-tertiary);
+  text-transform: none;
+  letter-spacing: 0;
+}
 .catalogue-badge.hf {
   background: rgba(255, 157, 0, 0.12);
   color: #ff9d00;
@@ -2411,6 +2417,11 @@ function ModelCataloguePanel({ catalogue, selectedIds, onToggle, onSelectAll, on
                     {orImport && <span className="catalogue-badge">OpenRouter</span>}
                     {hfImport && <span className="catalogue-badge hf">HuggingFace</span>}
                     {(m.total == null || m.active == null) && <span className="catalogue-badge needs-review">braucht Review</span>}
+                    {m.supersededBy && (
+                      <span className="catalogue-badge superseded">
+                        ersetzt durch {catalogue.find(x => x.id === m.supersededBy)?.name ?? m.supersededBy}
+                      </span>
+                    )}
                   </div>
                   <div className="catalogue-row-meta">
                     {formatModelParamSummary(m)}
@@ -2841,6 +2852,11 @@ const STORAGE_KEY_KNOWN_HW     = 'aiHwDash.knownHardwareIds.v1';
 const LEGACY_KNOWN_MODEL_IDS = ['ds-v4-pro','kimi-k26','glm-51-r','ds-v4-flash','qwen-36-235','qwen-36-35','glm-47-flash','gemma-4','qwen-36-27'];
 const LEGACY_KNOWN_HW_IDS = ['studio-m5ultra','server-4r9700','ws-2r9700','ws-am5-9950x-r9700','studio-m5max','dgx-spark','rtx-spark-n1x','rtx-spark-n1','mbp-m5max','mbp-m5pro-64','gmktec-evo-x2','egpu-pro-bundle','minis-n5-pro','ws-w7900','cluster-3user-r9700'];
 
+// Default model selection: everything except entries replaced by a newer one.
+function defaultModelIds(models) {
+  return models.filter(m => !m.supersededBy).map(m => m.id);
+}
+
 function loadJSON(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -2849,20 +2865,21 @@ function loadJSON(key, fallback) {
 }
 
 /* Merge a stored selection with the current catalogue:
- *  - no stored selection (first visit): select the whole catalogue
+ *  - no stored selection (first visit): select the default set, i.e. the
+ *    catalogue minus entries marked `supersededBy`
  *  - drop stored IDs that are no longer in the catalogue (or in extraIds,
  *    e.g. the user's own imported models)
- *  - add catalogue IDs that are not in `known`, i.e. new since the last visit;
+ *  - add default IDs that are not in `known`, i.e. new since the last visit;
  *    IDs the user deselected are in `known` and stay deselected */
-function reconcileSelection(storedKey, knownKey, legacyKnown, catalogueIds, extraIds = []) {
+function reconcileSelection(storedKey, knownKey, legacyKnown, catalogueIds, defaultIds, extraIds = []) {
   const stored = loadJSON(storedKey, null);
-  if (!Array.isArray(stored)) return catalogueIds.slice();
+  if (!Array.isArray(stored)) return defaultIds.slice();
   const storedKnown = loadJSON(knownKey, null);
   const known = new Set(Array.isArray(storedKnown) ? storedKnown : legacyKnown);
   const valid = new Set([...catalogueIds, ...extraIds]);
   const kept = stored.filter(id => valid.has(id));
   const keptSet = new Set(kept);
-  const added = catalogueIds.filter(id => !known.has(id) && !keptSet.has(id));
+  const added = defaultIds.filter(id => !known.has(id) && !keptSet.has(id));
   return [...kept, ...added];
 }
 
@@ -2873,10 +2890,12 @@ function App() {
 
   // --- Model catalogue state ---
   const [customModels, setCustomModels] = useState(() => loadJSON(STORAGE_KEY_CUSTOM, []));
-  const builtinModelIds = (window.MODELS_CATALOGUE_ORIGINAL || window.MODELS_CATALOGUE).map(m => m.id);
+  const builtinModels = window.MODELS_CATALOGUE_ORIGINAL || window.MODELS_CATALOGUE;
+  const builtinModelIds = builtinModels.map(m => m.id);
   const [selectedIds, setSelectedIds] = useState(() =>
     reconcileSelection(STORAGE_KEY_SELECTION, STORAGE_KEY_KNOWN_MODELS, LEGACY_KNOWN_MODEL_IDS,
-      builtinModelIds, (Array.isArray(customModels) ? customModels : []).map(m => m.id))
+      builtinModelIds, defaultModelIds(builtinModels),
+      (Array.isArray(customModels) ? customModels : []).map(m => m.id))
   );
   const [importOpen, setImportOpen] = useState(false);
   const [hfImportOpen, setHfImportOpen] = useState(false);
@@ -2884,7 +2903,7 @@ function App() {
   // --- Hardware catalogue state ---
   const [selectedHwIds, setSelectedHwIds] = useState(() =>
     reconcileSelection(STORAGE_KEY_HW_SELECTION, STORAGE_KEY_KNOWN_HW, LEGACY_KNOWN_HW_IDS,
-      window.HARDWARE_CATALOGUE.map(h => h.id))
+      window.HARDWARE_CATALOGUE.map(h => h.id), window.HARDWARE_CATALOGUE.map(h => h.id))
   );
 
   // Record which catalogue IDs this browser has now seen, so the next catalogue
@@ -2935,7 +2954,7 @@ function App() {
   const toggleId = (id) => setSelectedIds(prev =>
     prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
   );
-  const selectAll = () => setSelectedIds(fullCatalogue.map(m => m.id));
+  const selectAll = () => setSelectedIds(defaultModelIds(fullCatalogue));
   const clearAll  = () => setSelectedIds([]);
 
   const updateCustom = (updated) => setCustomModels(prev =>

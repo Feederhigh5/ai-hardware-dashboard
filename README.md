@@ -58,6 +58,12 @@ the browser has already seen (`aiHwDash.knownModelIds.v1`,
 - IDs no longer in the catalogue drop out of the stored selection
   (the visitor's own imported models are kept).
 
+Models with a `supersededBy` field (the id of their successor) stay in the
+catalogue, marked „ersetzt durch …“, but are not part of the default
+selection: a first visit and the „Alle“ button leave them out, and they are
+never selected automatically. Returning visitors keep them if they had them
+selected; tick them to compare old against new.
+
 Browsers that stored a selection before the known-ID keys existed are
 treated as having seen the catalogue of commit `8810bd9`
 (`LEGACY_KNOWN_*_IDS` in `index.html`); everything added after it counts
